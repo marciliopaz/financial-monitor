@@ -48,14 +48,18 @@ def registrar_automation(nome, origem, destino_id):
     automation = Automation(
         name=nome,
         description=(
-            f"Executa automaticamente a próxima etapa "
-            f"após {origem} concluir com sucesso."
+            "Executa o cálculo dos indicadores após a coleta "
+            "de mercado ser concluída com sucesso."
+            if nome == "01 - Calcular Indicadores"
+            else
+            "Executa a avaliação das regras de alerta "
+            "após o cálculo dos indicadores."
         ),
         enabled=True,
         trigger=EventTrigger(
             expect={"prefect.flow-run.Completed"},
             match_related={
-                "prefect.resource.role": "deployment",
+                "prefect.resource.role": "flow",
                 "prefect.resource.name": origem,
             },
             posture="Reactive",
