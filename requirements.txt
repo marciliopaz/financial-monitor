@@ -1,0 +1,7 @@
+prefect==3.7.6
+sqlalchemy>=2,<3
+psycopg2-binary>=2.9,<3
+asyncpg>=0.29,<1
+yfinance>=0.2.50,<2
+pandas>=2.2,<3
+python-dotenv>=1,<2
