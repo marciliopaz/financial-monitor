@@ -48,7 +48,7 @@ No PowerShell, dentro da pasta do projeto:
 
 ```powershell
 Copy-Item .env.example .env
-# Edite o .env e configure POSTGRES_PASSWORD com uma senha local sem caracteres reservados de URL.
+# Edite o .env e configure POSTGRES_PASSWORD e POSTGRES_PASSWORD_URLENCODED. Sem caracteres reservados de URL, use o mesmo valor em ambas.
 docker compose config
 docker compose up -d --build
 docker compose ps -a
