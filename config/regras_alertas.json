@@ -1,1 +1,10 @@
-{"rsi_sobrecomprado":70,"rsi_sobrevendido":30,"precos_alvo":{"BTC-USD":100000}}
+{
+  "rsi_sobrecomprado": 70,
+  "rsi_sobrevendido": 30,
+  "precos_alvo": {
+    "BTC-USD": 100000,
+    "ETH-USD": 5000,
+    "PETR4.SA": 50,
+    "VALE3.SA": 70
+  }
+}
