@@ -103,6 +103,55 @@ Em **Deployments → coleta-mercado → Run → Quick Run**, dispare apenas a co
 
 **Instalações já existentes:** desabilite ou exclua Automations antigas, manuais ou geradas por triggers de deployments, para evitar disparos duplicados.
 
+## Quando o PostgreSQL retorna `password authentication failed`
+
+O volume PostgreSQL já criado não altera a senha automaticamente quando `POSTGRES_PASSWORD` é modificado. Isso acontece, por exemplo, ao reutilizar o projeto em outra máquina ou ao trocar o valor do `.env` depois da primeira inicialização.
+
+Escolha uma das opções abaixo.
+
+### Opção 1 — Reutilizar os dados existentes
+
+Defina no `.env` a mesma senha usada na primeira inicialização da máquina. Os dois campos devem continuar com o mesmo valor para senhas sem caracteres reservados:
+
+```dotenv
+POSTGRES_PASSWORD=a-mesma-senha-anterior
+POSTGRES_PASSWORD_URLENCODED=a-mesma-senha-anterior
+PREFECT_UI_API_URL=http://localhost:4200/api
+```
+
+Recrie os contêineres a partir da configuração atual:
+
+```text
+docker compose down
+docker compose up -d --build
+docker compose ps -a
+docker compose logs --tail=100 prefect-server postgres prefect-init
+```
+
+Não use `docker compose down -v` nessa opção.
+
+### Opção 2 — Apagar os dados locais e iniciar novamente
+
+Use esta opção somente quando o histórico local puder ser descartado. Ela remove o volume PostgreSQL e todos os dados nele:
+
+```text
+docker compose down -v
+```
+
+Confirme uma nova senha no `.env`, sem caracteres reservados de URL, recrie o volume e inicie novamente:
+
+```text
+docker compose up -d --build
+docker compose ps -a
+docker compose logs --tail=100 prefect-server postgres prefect-init
+```
+
+Depois da reinicialização limpa, aguarde o banco ficar `healthy` antes de executar o Prefect:
+
+```text
+docker compose ps postgres
+```
+
 ## Atualizar deployments e Automations
 
 Após alterar `deploy.py`:
