@@ -1,6 +1,8 @@
 services:
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
+    stop_grace_period: 3m
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-senha-local}
@@ -16,10 +18,13 @@ services:
   prefect-server:
     image: prefecthq/prefect:3.7.6-python3.12
     command: prefect server start --host 0.0.0.0
+    restart: unless-stopped
+    stop_grace_period: 30s
     environment:
       PREFECT_API_DATABASE_CONNECTION_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD_URLENCODED:-senha-local}@postgres:5432/prefect
+      PREFECT_API_DATABASE_CONNECTION_TIMEOUT: "30"
       PREFECT_SERVER_API_HOST: 0.0.0.0
-      PREFECT_SERVER_UI_API_URL: http://localhost:4200/api
+      PREFECT_SERVER_UI_API_URL: ${PREFECT_UI_API_URL:-http://localhost:4200/api}
     ports:
       - "4200:4200"
     depends_on:
@@ -43,6 +48,7 @@ services:
   prefect-worker:
     build: .
     command: prefect worker start --pool financial-monitor --type process
+    stop_grace_period: 30s
     environment: *app_env
     depends_on:
       prefect-init:

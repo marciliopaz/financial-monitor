@@ -42,20 +42,58 @@ Foi estudado no Laboratório Encontro 05 e oferece `@flow`, `@task`, `.map()`, r
 
 ## Execução do zero
 
-**Pré-requisitos:** Docker Desktop/Compose, internet e porta `4200` livre. Não é necessário instalar Python localmente.
+**Pré-requisitos:** Docker e Docker Compose, internet e porta `4200` livre. Não é necessário instalar Python localmente.
 
-No PowerShell, dentro da pasta do projeto:
+1. Instale Docker Desktop no Windows ou macOS, ou Docker Engine com Docker Compose no Linux.
+2. Abra o terminal na raiz deste repositório.
+3. Crie o arquivo de ambiente.
+
+**Windows — PowerShell:**
 
 ```powershell
 Copy-Item .env.example .env
-# Edite o .env e configure POSTGRES_PASSWORD e POSTGRES_PASSWORD_URLENCODED. Sem caracteres reservados de URL, use o mesmo valor em ambas.
+```
+
+**Linux/macOS — terminal:**
+
+```bash
+cp .env.example .env
+```
+
+Edite o arquivo `.env` antes de iniciar:
+
+```dotenv
+POSTGRES_PASSWORD=uma-senha-segura
+POSTGRES_PASSWORD_URLENCODED=uma-senha-segura
+PREFECT_UI_API_URL=http://localhost:4200/api
+```
+
+Use uma senha sem caracteres reservados de URL, como `@`, `:`, `/`, `?`, `#`, `%` ou espaços. Quando não houver esses caracteres, use exatamente o mesmo valor em `POSTGRES_PASSWORD` e `POSTGRES_PASSWORD_URLENCODED`. Se precisar de caracteres reservados, codifique a senha em `POSTGRES_PASSWORD_URLENCODED` com a codificação URL correspondente.
+
+Os comandos abaixo são os mesmos no Windows, Linux e macOS:
+
+```text
 docker compose config
 docker compose up -d --build
 docker compose ps -a
 docker compose logs prefect-init
 ```
 
-Acesse **http://localhost:4200**. Verifique:
+No computador que executa o Docker, acesse **http://localhost:4200**. De outro computador da rede, substitua `localhost` pelo endereço IP ou nome do servidor:
+
+```text
+http://IP_DO_SERVIDOR:4200
+```
+
+Para esse acesso remoto, configure antes de iniciar:
+
+```dotenv
+PREFECT_UI_API_URL=http://IP_DO_SERVIDOR:4200/api
+```
+
+O firewall do servidor também deve permitir a porta TCP `4200`. Use HTTPS e autenticação adicional em ambientes públicos ou não confiáveis.
+
+Verifique na interface:
 
 - **Work Pools:** `financial-monitor`, com Worker **Online**.
 - **Deployments:** `coleta-mercado`, `calculo-indicadores`, `geracao-alertas`.
@@ -69,7 +107,7 @@ Em **Deployments → coleta-mercado → Run → Quick Run**, dispare apenas a co
 
 Após alterar `deploy.py`:
 
-```powershell
+```text
 docker compose build
 docker compose up -d --force-recreate prefect-init
 docker compose logs prefect-init
@@ -77,7 +115,7 @@ docker compose logs prefect-init
 
 O log deve indicar registro dos três deployments e criação ou atualização das Automations com os nomes padronizados. Se o `prefect-init` falhar, consulte os logs antes de prosseguir. Alterações nos flows ou JSONs exigem também reconstrução do worker:
 
-```powershell
+```text
 docker compose up -d --build --force-recreate prefect-worker
 ```
 
@@ -101,6 +139,7 @@ As regras ficam em `config/regras_alertas.json`. Os limites são exemplos de mon
 ## Resiliência, idempotência e observabilidade
 
 - **Retry:** falhas de API disparam novas tentativas automáticas. Uma coleta com falha após esgotar tentativas termina em `Failed` e não dispara a Automation dependente de `Completed`.
+- **Recuperação do PostgreSQL:** o Prefect aguarda até 30 segundos para abrir conexão com o banco; o Compose concede até 3 minutos para o PostgreSQL encerrar com segurança e reinicia os serviços principais após falhas. Isso ajuda em lentidão transitória, mas não substitui corrigir falta de espaço ou I/O lento no host.
 - **Idempotência:** chaves compostas e `ON CONFLICT` impedem duplicação para a mesma combinação de ativo e data da cotação; indicadores e alertas também têm restrições de unicidade.
 - **Observabilidade:** a UI do Prefect mostra execuções, tasks, estados, logs, workers e Automations.
 
